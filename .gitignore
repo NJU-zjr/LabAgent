@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# IDE and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Runtime output
+*.log
+logs/
+
+# Local source material and generated evidence
+data/raw/*
+!data/raw/.gitkeep
+data/generated/code/*
+!data/generated/code/.gitkeep
+data/generated/commits/*
+!data/generated/commits/.gitkeep

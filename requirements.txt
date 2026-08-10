@@ -1,0 +1,4 @@
+# Runtime dependencies will be added when the POC modules are implemented.
+# Keep development dependencies minimal during repository initialization.
+pytest>=8.0,<9.0
+PyYAML>=6.0,<7.0
