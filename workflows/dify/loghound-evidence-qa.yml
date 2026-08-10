@@ -1,0 +1,326 @@
+app:
+  description: ''
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  icon_type: emoji
+  mode: advanced-chat
+  name: LogHound Evidence QA
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/openai_api_compatible:0.0.59@fc19490989d886a5f24d21df56be95fd972e474e35a4aac93c29805bfaf089f1
+    version: null
+kind: app
+version: 0.6.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        attachment_image_file_size_limit: 2
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        file_upload_limit: 20
+        image_file_batch_limit: 10
+        image_file_size_limit: 10
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: knowledge-retrieval
+      id: 1786348280283-source-1786348339790-target
+      source: '1786348280283'
+      sourceHandle: source
+      target: '1786348339790'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: knowledge-retrieval
+        targetType: code
+      id: 1786348339790-source-1786348406819-target
+      source: '1786348339790'
+      sourceHandle: source
+      target: '1786348406819'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: llm
+      id: 1786348406819-source-1786348563873-target
+      source: '1786348406819'
+      sourceHandle: source
+      target: '1786348563873'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: answer
+      id: 1786348563873-source-1786348728366-target
+      source: '1786348563873'
+      sourceHandle: source
+      target: '1786348728366'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        selected: false
+        title: 用户输入
+        type: start
+        variables: []
+      height: 73
+      id: '1786348280283'
+      position:
+        x: 80
+        y: 282
+      positionAbsolute:
+        x: 80
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        dataset_ids:
+        - ipEdIdFAeoHe9CKCE2odghdEcmaxFeNk7YtoQ1aBwGduNiS39y1L58d2kgo+48zD
+        multiple_retrieval_config:
+          reranking_enable: false
+          reranking_mode: reranking_model
+          score_threshold: null
+          top_k: 8
+        query_attachment_selector: []
+        query_variable_selector:
+        - '1786348280283'
+        - sys.query
+        retrieval_mode: multiple
+        selected: false
+        title: 知识检索
+        type: knowledge-retrieval
+      height: 90
+      id: '1786348339790'
+      position:
+        x: 355
+        y: 303
+      positionAbsolute:
+        x: 355
+        y: 303
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        code: "import json\nfrom typing import Any\n\n\nEVIDENCE_KEYS = (\n    \"\
+          evidence_id\",\n    \"source_type\",\n    \"repo_name\",\n    \"file_path\"\
+          ,\n    \"line_start\",\n    \"line_end\",\n    \"source_commit\",\n    \"\
+          commit_sha\",\n    \"author\",\n    \"commit_date\",\n    \"date\",\n  \
+          \  \"subject\",\n    \"changed_files\",\n    \"page\",\n    \"page_num\"\
+          ,\n    \"page_number\",\n)\n\n\ndef format_value(value: Any) -> str:\n \
+          \   if isinstance(value, (list, dict)):\n        return json.dumps(value,\
+          \ ensure_ascii=False)\n    return str(value)\n\n\ndef build_source(title:\
+          \ str, metadata: dict[str, Any]) -> str:\n    file_path = metadata.get(\"\
+          file_path\")\n    line_start = metadata.get(\"line_start\")\n    line_end\
+          \ = metadata.get(\"line_end\")\n    repo_name = metadata.get(\"repo_name\"\
+          , \"loghound\")\n\n    if file_path:\n        source = f\"{repo_name}:{file_path}\"\
+          \n        if line_start is not None and line_end is not None:\n        \
+          \    source += f\":L{line_start}-L{line_end}\"\n        return source\n\n\
+          \    commit_sha = metadata.get(\"commit_sha\")\n    if commit_sha:\n   \
+          \     return f\"git.commit:{commit_sha}\"\n\n    page = (\n        metadata.get(\"\
+          page\")\n        or metadata.get(\"page_num\")\n        or metadata.get(\"\
+          page_number\")\n    )\n    if page is not None:\n        return f\"{title}:page:{page}\"\
+          \n\n    return title\n\n\ndef main(records: list[dict[str, Any]] | None)\
+          \ -> dict[str, Any]:\n    blocks: list[str] = []\n\n    for index, record\
+          \ in enumerate((records or [])[:8], start=1):\n        metadata = record.get(\"\
+          metadata\") or {}\n        title = (\n            record.get(\"title\")\n\
+          \            or metadata.get(\"document_name\")\n            or metadata.get(\"\
+          document_keyword\")\n            or \"Unknown source\"\n        )\n    \
+          \    content = str(record.get(\"content\") or \"\")\n        score = record.get(\"\
+          score\", metadata.get(\"score\"))\n\n        lines = [\n            f\"\
+          [E{index}]\",\n            f\"source: {build_source(str(title), metadata)}\"\
+          ,\n            f\"title: {title}\",\n        ]\n\n        if score is not\
+          \ None:\n            lines.append(f\"score: {score}\")\n\n        for key\
+          \ in EVIDENCE_KEYS:\n            value = metadata.get(key)\n           \
+          \ if value is not None and value != \"\":\n                lines.append(f\"\
+          {key}: {format_value(value)}\")\n\n        lines.extend(\n            [\n\
+          \                \"content:\",\n                content,\n            ]\n\
+          \        )\n        blocks.append(\"\\n\".join(lines))\n\n    if not blocks:\n\
+          \        return {\n            \"evidence_context\": \"未检索到任何证据。\",\n  \
+          \          \"evidence_count\": 0,\n        }\n\n    return {\n        \"\
+          evidence_context\": \"\\n\\n\".join(blocks),\n        \"evidence_count\"\
+          : len(blocks),\n    }"
+        code_language: python3
+        outputs:
+          evidence_context:
+            children: null
+            type: string
+          evidence_count:
+            children: null
+            type: number
+        selected: false
+        title: 代码执行
+        type: code
+        variables:
+        - value_selector:
+          - '1786348339790'
+          - result
+          value_type: array[object]
+          variable: records
+      height: 52
+      id: '1786348406819'
+      position:
+        x: 642
+        y: 303
+      positionAbsolute:
+        x: 642
+        y: 303
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        model:
+          completion_params:
+            temperature: 0.1
+          mode: chat
+          name: qwen-plus-latest
+          provider: langgenius/openai_api_compatible/openai_api_compatible
+        prompt_template:
+        - id: e8684d1a-3477-405d-80fa-1379302fbb47
+          role: system
+          text: '你是一个科研协作证据问答助手，只回答 LogHound 示例项目相关问题。
+
+
+            你必须严格依据提供的检索证据回答，不得凭常识补全项目事实。
+
+
+            证据解释规则：
+
+            1. PDF 证据用于判断缘起、方法、实验设置和实验结果。
+
+            2. Git 代码证据用于判断实际实现、文件位置和代码行为。
+
+            3. Git commit 证据用于判断修改时间、修改内容和开发时间线。
+
+            4. PPT 或计划材料只能作为计划或汇报依据，不能当作工作已经完成的证明。
+
+            5. 每个关键结论后必须标注支持它的证据编号，例如 [E1] 或 [E1][E2]。
+
+            6. 不允许生成检索证据中不存在的页码、文件路径、代码行号或 commit SHA。
+
+            7. 如果证据不足，明确回答：“当前检索证据不足以确定。”
+
+            8. 如果不同证据相互冲突，明确说明冲突，不要自行选择一个结论。
+
+            9. 回答控制在 1～4 段，先给结论，再给证据。
+
+            10. 只能引用下面提供的证据编号。
+
+
+            可用证据数量：
+
+            {{#1786348406819.evidence_count#}}
+
+            可用证据：
+
+            {{#1786348406819.evidence_context#}}'
+        - id: b5327072-bef3-4a6e-b5e1-fa6e3036dd13
+          role: user
+          text: '{{#sys.query#}}'
+        selected: false
+        title: LLM
+        type: llm
+        vision:
+          enabled: false
+      height: 88
+      id: '1786348563873'
+      position:
+        x: 944
+        y: 303
+      positionAbsolute:
+        x: 944
+        y: 303
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        answer: '{{#1786348563873.text#}}'
+        selected: false
+        title: 直接回复
+        type: answer
+        variables: []
+      height: 103
+      id: '1786348728366'
+      position:
+        x: 1246
+        y: 303
+      positionAbsolute:
+        x: 1246
+        y: 303
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    viewport:
+      x: -403.992273209857
+      y: 228.33923858603194
+      zoom: 0.757858283255199
+  rag_pipeline_variables: []

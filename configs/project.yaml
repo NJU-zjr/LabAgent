@@ -1,0 +1,36 @@
+project:
+  name: LogHound
+  mode: single-project
+  local_user_only: true
+
+environment:
+  operating_system: Windows 10/11 x64
+  docker_backend: WSL 2
+  python: "3.11+"
+
+services:
+  dify:
+    version: "1.15.0"
+    base_url_env: DIFY_BASE_URL
+  ragflow:
+    version: "0.26.4"
+    base_url_env: RAGFLOW_BASE_URL
+  gateway:
+    host: "0.0.0.0"
+    port: 8001
+    retrieval_path: "/retrieval"
+
+retrieval:
+  top_k: 8
+  score_threshold: 0.20
+  rerank_enabled: false
+  dataset_ids_env: RAGFLOW_DATASET_IDS
+
+generation:
+  temperature: 0.10
+  maximum_evidence_blocks: 8
+
+evidence:
+  preserve_original_text: true
+  require_code_line_ranges: true
+  require_full_commit_sha: true
